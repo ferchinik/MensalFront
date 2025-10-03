@@ -5,6 +5,7 @@ import { MdbModalModule, MdbModalRef, MdbModalService } from 'mdb-angular-ui-kit
 import { Cliente } from '../../../models/cliente';
 import { ClienteService } from '../../../services/cliente.service';
 import { ClientesFormComponent } from '../clientes-form/clientes-form.component';
+import { AuthService } from '../../../services/auth.service';
 import { CommonModule } from '@angular/common';
 
 @Component({
@@ -26,6 +27,7 @@ export class ClientesListComponent {
   @Output() meuEvento = new EventEmitter<Cliente>();
 
   clienteService = inject(ClienteService);
+  authService = inject(AuthService)
   modalService = inject(MdbModalService);
 
   @ViewChild("modalClienteForm") modalClienteForm!: TemplateRef<any>;
@@ -40,22 +42,22 @@ export class ClientesListComponent {
       next: (lista) => {
         this.lista = lista;
         if (showConfirmation) {
-             Swal.fire({toast: true, position: 'top-end', icon: 'info', title: 'Filtros limpos. Lista completa carregada.', showConfirmButton: false, timer: 2000});
+          Swal.fire({ toast: true, position: 'top-end', icon: 'info', title: 'Filtros limpos. Lista completa carregada.', showConfirmButton: false, timer: 2000 });
         }
-       },
+      },
       error: (erro) => { this.handleApiError(erro, 'buscar todos os clientes'); }
     });
   }
 
   // Método genérico para aplicar a pesquisa atual (nome ou email)
   aplicarPesquisa() {
-     if (this.termoPesquisaNome.trim()) {
-       this.pesquisarPorNome();
-     } else if (this.termoPesquisaEmail.trim()) {
-        this.pesquisarPorEmail();
-     } else {
-       this.findAll(); // Se ambos vazios, busca todos
-     }
+    if (this.termoPesquisaNome.trim()) {
+      this.pesquisarPorNome();
+    } else if (this.termoPesquisaEmail.trim()) {
+      this.pesquisarPorEmail();
+    } else {
+      this.findAll(); // Se ambos vazios, busca todos
+    }
   }
 
   pesquisarPorNome() {
@@ -71,57 +73,57 @@ export class ClientesListComponent {
   }
 
   pesquisarPorEmail() {
-     this.termoPesquisaNome = ''; // Limpa o outro campo
-     if (this.termoPesquisaEmail.trim()) {
-        if (this.filtroEmailInputRef?.invalid) {
-          Swal.fire('Atenção', 'Formato de email inválido.', 'warning');
-          return;
-        }
-        this.clienteService.findByEmail(this.termoPesquisaEmail).subscribe({
-          next: (cliente) => { this.lista = cliente ? [cliente] : []; },
-          error: (erro) => {
-            if (erro.status === 400 || erro.status === 404 || erro.message.includes('não encontrado')) { // Melhorar verificação de erro "não encontrado"
-              this.lista = [];
-              Swal.fire({toast: true, position: 'top-end', icon: 'info', title: 'Cliente não encontrado.', showConfirmButton: false, timer: 2000});
-            } else {
-               this.handleApiError(erro, `pesquisar por email "${this.termoPesquisaEmail}"`);
-            }
+    this.termoPesquisaNome = ''; // Limpa o outro campo
+    if (this.termoPesquisaEmail.trim()) {
+      if (this.filtroEmailInputRef?.invalid) {
+        Swal.fire('Atenção', 'Formato de email inválido.', 'warning');
+        return;
+      }
+      this.clienteService.findByEmail(this.termoPesquisaEmail).subscribe({
+        next: (cliente) => { this.lista = cliente ? [cliente] : []; },
+        error: (erro) => {
+          if (erro.status === 400 || erro.status === 404 || erro.message.includes('não encontrado')) { // Melhorar verificação de erro "não encontrado"
+            this.lista = [];
+            Swal.fire({ toast: true, position: 'top-end', icon: 'info', title: 'Cliente não encontrado.', showConfirmButton: false, timer: 2000 });
+          } else {
+            this.handleApiError(erro, `pesquisar por email "${this.termoPesquisaEmail}"`);
           }
-        });
-     } else {
-       this.findAll();
-     }
+        }
+      });
+    } else {
+      this.findAll();
+    }
   }
 
   filtrarComPedidos() {
-      this.clienteService.findByPedidosIsNotEmpty().subscribe({
-        next: (lista) => { this.lista = lista; },
-        error: (erro) => { this.handleApiError(erro, 'filtrar clientes com pedidos'); }
-      });
+    this.clienteService.findByPedidosIsNotEmpty().subscribe({
+      next: (lista) => { this.lista = lista; },
+      error: (erro) => { this.handleApiError(erro, 'filtrar clientes com pedidos'); }
+    });
   }
 
   filtrarSemPedidos() {
-       this.clienteService.findClientesSemPedidos().subscribe({
-        next: (lista) => { this.lista = lista; },
-        error: (erro) => { this.handleApiError(erro, 'filtrar clientes sem pedidos'); }
-      });
+    this.clienteService.findClientesSemPedidos().subscribe({
+      next: (lista) => { this.lista = lista; },
+      error: (erro) => { this.handleApiError(erro, 'filtrar clientes sem pedidos'); }
+    });
   }
 
-   ordenarPorNomeDesc() {
-       this.clienteService.findAllByOrderByNomeDesc().subscribe({
-        next: (lista) => { this.lista = lista; },
-        error: (erro) => { this.handleApiError(erro, 'ordenar clientes por nome Z-A'); }
-      });
+  ordenarPorNomeDesc() {
+    this.clienteService.findAllByOrderByNomeDesc().subscribe({
+      next: (lista) => { this.lista = lista; },
+      error: (erro) => { this.handleApiError(erro, 'ordenar clientes por nome Z-A'); }
+    });
   }
 
 
   limparPesquisa() {
-      this.termoPesquisaNome = "";
-      this.termoPesquisaEmail = "";
-      this.findAll(true); // Mostra confirmação
+    this.termoPesquisaNome = "";
+    this.termoPesquisaEmail = "";
+    this.findAll(true); // Mostra confirmação
   }
 
-   // --- Métodos CRUD (Modal) ---
+  // --- Métodos CRUD (Modal) ---
   new() {
     this.clienteEdit = new Cliente();
     this.modalRef = this.modalService.open(this.modalClienteForm, { modalClass: 'modal-lg' });
@@ -147,7 +149,7 @@ export class ClientesListComponent {
   retornoForm(mensagem: string) {
     Swal.fire({ icon: 'success', title: mensagem, showConfirmButton: false, timer: 1500 });
     this.findAll();
-     if(this.modalRef) { this.modalRef.close(); }
+    if (this.modalRef) { this.modalRef.close(); }
   }
 
   // --- Método para Modo Modal ---
@@ -157,26 +159,26 @@ export class ClientesListComponent {
     }
   }
 
-   // --- Função Auxiliar para Erros ---
-     handleApiError(erro: any, acao: string) {
-         console.error(`Erro ao ${acao}:`, erro); // Loga o erro completo no console
-         let msg = `Ocorreu um erro ao ${acao}.`;
-         // Tenta extrair a mensagem específica do backend
-         if (erro.error) {
-             if (typeof erro.error === 'string') {
-                 msg = erro.error; // Mensagem direta do backend (Ex: "Não é possível excluir...")
-             } else if (typeof erro.error === 'object' && erro.error.message) {
-                 msg = erro.error.message; // Se o erro for um objeto com uma propriedade message
-             } else if(typeof erro.error === 'object') {
-                  // Se for um mapa de erros de validação
-                  const messages = Object.values(erro.error);
-                  if(messages.length > 0) {
-                      msg = messages.join('; ');
-                  }
-             }
-         } else if (erro.message) {
-              msg = erro.message; // Mensagem de erro genérica do Angular/Http
-         }
-         Swal.fire({ icon: 'error', title: 'Erro', text: msg });
-     }
+  // --- Função Auxiliar para Erros ---
+  handleApiError(erro: any, acao: string) {
+    console.error(`Erro ao ${acao}:`, erro); // Loga o erro completo no console
+    let msg = `Ocorreu um erro ao ${acao}.`;
+    // Tenta extrair a mensagem específica do backend
+    if (erro.error) {
+      if (typeof erro.error === 'string') {
+        msg = erro.error; // Mensagem direta do backend (Ex: "Não é possível excluir...")
+      } else if (typeof erro.error === 'object' && erro.error.message) {
+        msg = erro.error.message; // Se o erro for um objeto com uma propriedade message
+      } else if (typeof erro.error === 'object') {
+        // Se for um mapa de erros de validação
+        const messages = Object.values(erro.error);
+        if (messages.length > 0) {
+          msg = messages.join('; ');
+        }
+      }
+    } else if (erro.message) {
+      msg = erro.message; // Mensagem de erro genérica do Angular/Http
+    }
+    Swal.fire({ icon: 'error', title: 'Erro', text: msg });
+  }
 }

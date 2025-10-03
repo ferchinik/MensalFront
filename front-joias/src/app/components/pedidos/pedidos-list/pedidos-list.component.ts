@@ -6,6 +6,7 @@ import { Pedido } from '../../../models/pedido';
 import { PedidoService } from '../../../services/pedido.service';
 import { PedidosFormComponent } from '../pedidos-form/pedidos-form.component';
 import { CommonModule } from '@angular/common';
+import { AuthService } from '../../../services/auth.service';
 
 @Component({
   selector: 'app-pedidos-list',
@@ -16,11 +17,11 @@ import { CommonModule } from '@angular/common';
 })
 export class PedidosListComponent implements OnInit {
   lista: Pedido[] = [];
-  pedidoEdit: Pedido = new Pedido(); 
+  pedidoEdit: Pedido = new Pedido();
 
   filtroClienteNome: string = "";
-  filtroDataInicio: string = ""; 
-  filtroDataFim: string = "";  
+  filtroDataInicio: string = "";
+  filtroDataFim: string = "";
 
   // --- Para Modo Modal ---
   @Input() modoModal: boolean = false;
@@ -28,6 +29,7 @@ export class PedidosListComponent implements OnInit {
 
   // Injeção de serviços
   pedidoService = inject(PedidoService);
+  authService = inject(AuthService)
   modalService = inject(MdbModalService);
 
   // Referência ao template do modal do formulário
@@ -37,15 +39,15 @@ export class PedidosListComponent implements OnInit {
   constructor() { }
 
   ngOnInit(): void {
-      this.findAll(); // Busca todos os pedidos ao inicializar
+    this.findAll(); // Busca todos os pedidos ao inicializar
   }
 
-  findAll(showConfirmation: boolean = false) { 
+  findAll(showConfirmation: boolean = false) {
     this.pedidoService.findAll().subscribe({
       next: (listaRetornada) => {
         this.lista = listaRetornada;
-         if (showConfirmation) {
-             Swal.fire({toast: true, position: 'top-end', icon: 'info', title: 'Filtros limpos. Lista completa carregada.', showConfirmButton: false, timer: 2000});
+        if (showConfirmation) {
+          Swal.fire({ toast: true, position: 'top-end', icon: 'info', title: 'Filtros limpos. Lista completa carregada.', showConfirmButton: false, timer: 2000 });
         }
       },
       error: (erro) => {
@@ -57,25 +59,25 @@ export class PedidosListComponent implements OnInit {
   aplicarFiltros() {
     // Lógica para decidir qual filtro aplicar
     if (this.filtroDataInicio && this.filtroDataFim) {
-        // Filtro por intervalo de datas
-        this.pedidoService.findByDataPedidoBetween(this.filtroDataInicio, this.filtroDataFim).subscribe({
-            next: (listaFiltrada) => { this.lista = listaFiltrada; },
-            error: (erro) => { Swal.fire({ icon: 'error', title: 'Erro ao filtrar por data', text: erro.error || 'Erro desconhecido' }); }
-        });
+      // Filtro por intervalo de datas
+      this.pedidoService.findByDataPedidoBetween(this.filtroDataInicio, this.filtroDataFim).subscribe({
+        next: (listaFiltrada) => { this.lista = listaFiltrada; },
+        error: (erro) => { Swal.fire({ icon: 'error', title: 'Erro ao filtrar por data', text: erro.error || 'Erro desconhecido' }); }
+      });
     } else if (this.filtroDataInicio) {
-        // Filtro por data única (início)
-        this.pedidoService.findByDataPedido(this.filtroDataInicio).subscribe({
-            next: (listaFiltrada) => { this.lista = listaFiltrada; },
-            error: (erro) => { Swal.fire({ icon: 'error', title: 'Erro ao filtrar por data', text: erro.error || 'Erro desconhecido' }); }
-        });
+      // Filtro por data única (início)
+      this.pedidoService.findByDataPedido(this.filtroDataInicio).subscribe({
+        next: (listaFiltrada) => { this.lista = listaFiltrada; },
+        error: (erro) => { Swal.fire({ icon: 'error', title: 'Erro ao filtrar por data', text: erro.error || 'Erro desconhecido' }); }
+      });
     } else if (this.filtroClienteNome.trim()) {
-        this.pedidoService.findByClienteNomeContaining(this.filtroClienteNome.trim()).subscribe({
-          next: (listaFiltrada) => { this.lista = listaFiltrada; },
-          error: (erro) => { Swal.fire({ icon: 'error', title: 'Erro ao filtrar por nome do cliente', text: erro.error || 'Erro desconhecido' }); }
-        });
+      this.pedidoService.findByClienteNomeContaining(this.filtroClienteNome.trim()).subscribe({
+        next: (listaFiltrada) => { this.lista = listaFiltrada; },
+        error: (erro) => { Swal.fire({ icon: 'error', title: 'Erro ao filtrar por nome do cliente', text: erro.error || 'Erro desconhecido' }); }
+      });
 
     }
-     else {
+    else {
       this.findAll(); // Se nenhum filtro específico, busca todos
     }
   }
@@ -98,10 +100,10 @@ export class PedidosListComponent implements OnInit {
   // Abre modal para editar pedido
   edit(pedido: Pedido) {
     this.pedidoEdit = JSON.parse(JSON.stringify(pedido));
-     // Garante que o array de joias exista mesmo se vier nulo do backend na cópia
-     if (!this.pedidoEdit.joias) {
-        this.pedidoEdit.joias = [];
-     }
+    // Garante que o array de joias exista mesmo se vier nulo do backend na cópia
+    if (!this.pedidoEdit.joias) {
+      this.pedidoEdit.joias = [];
+    }
     this.modalRef = this.modalService.open(this.modalPedidoForm, { modalClass: 'modal-xl' });
   }
 

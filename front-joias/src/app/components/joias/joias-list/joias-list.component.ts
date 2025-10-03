@@ -14,6 +14,7 @@ import { Categoria } from '../../../models/categoria';
 import { Fornecedor } from '../../../models/fornecedor';
 import { CategoriasListComponent } from '../../categorias/categorias-list/categorias-list.component';
 import { FornecedoresListComponent } from '../../fornecedores/fornecedores-list/fornecedores-list.component';
+import { AuthService } from '../../../services/auth.service';
 
 @Component({
   selector: 'app-joias-list',
@@ -45,6 +46,7 @@ export class JoiasListComponent implements OnInit, OnDestroy {
 
   // --- Injeção e Referências ---
   joiaService = inject(JoiaService);
+  authService = inject(AuthService)
   modalService = inject(MdbModalService);
   @ViewChild("modalJoiaForm") modalJoiaForm!: TemplateRef<any>;
   modalRef!: MdbModalRef<any>;
@@ -116,61 +118,61 @@ export class JoiasListComponent implements OnInit, OnDestroy {
   findAll(showConfirmation: boolean = false) {
     this.joiaService.findAll().subscribe({
       next: (listaRetornada) => {
-          this.lista = listaRetornada;
-           if (showConfirmation) {
-               Swal.fire({toast: true, position: 'top-end', icon: 'info', title: 'Filtros limpos. Lista completa carregada.', showConfirmButton: false, timer: 2000});
-          }
+        this.lista = listaRetornada;
+        if (showConfirmation) {
+          Swal.fire({ toast: true, position: 'top-end', icon: 'info', title: 'Filtros limpos. Lista completa carregada.', showConfirmButton: false, timer: 2000 });
+        }
       },
       error: (erro) => { this.handleApiError(erro, 'buscar todas as joias'); }
     });
   }
 
   aplicarFiltros() {
-      const filtros: any = {};
+    const filtros: any = {};
 
-      // Coleta os valores dos filtros
-      if (this.termoPesquisaNome && this.termoPesquisaNome.trim() !== '') {
-        filtros.nome = this.termoPesquisaNome.trim();
-      }
-      if (this.filtroCategoria && this.filtroCategoria.id > 0) {
-        filtros.categoriaId = this.filtroCategoria.id;
-      }
-      if (this.filtroFornecedor && this.filtroFornecedor.id > 0) {
-        filtros.fornecedorId = this.filtroFornecedor.id;
-      }
-      // Verifica se precoMin é um número válido e não negativo
-      const precoNum = Number(this.filtroPrecoMin);
-      if (!isNaN(precoNum) && precoNum >= 0) {
-         filtros.precoMin = precoNum;
-      } else if (this.filtroPrecoMin === null || this.filtroPrecoMin === undefined) {
-          // Não faz nada se for null/undefined
-      } else {
-         console.warn("Preço mínimo inválido, ignorando filtro de preço.");
-      }
+    // Coleta os valores dos filtros
+    if (this.termoPesquisaNome && this.termoPesquisaNome.trim() !== '') {
+      filtros.nome = this.termoPesquisaNome.trim();
+    }
+    if (this.filtroCategoria && this.filtroCategoria.id > 0) {
+      filtros.categoriaId = this.filtroCategoria.id;
+    }
+    if (this.filtroFornecedor && this.filtroFornecedor.id > 0) {
+      filtros.fornecedorId = this.filtroFornecedor.id;
+    }
+    // Verifica se precoMin é um número válido e não negativo
+    const precoNum = Number(this.filtroPrecoMin);
+    if (!isNaN(precoNum) && precoNum >= 0) {
+      filtros.precoMin = precoNum;
+    } else if (this.filtroPrecoMin === null || this.filtroPrecoMin === undefined) {
+      // Não faz nada se for null/undefined
+    } else {
+      console.warn("Preço mínimo inválido, ignorando filtro de preço.");
+    }
 
-      // Verifica se algum filtro foi realmente aplicado
-      if (Object.keys(filtros).length === 0) {
-        // Se nenhum filtro está ativo, busca todos
-        this.findAll();
-      } else {
-        // Se há filtros, chama o novo método 'filtrar' do serviço
-        this.joiaService.filtrar(filtros).subscribe({
-          next: (listaFiltrada) => {
-            this.lista = listaFiltrada;
-          },
-          error: (erro) => {
-            this.handleApiError(erro, 'filtrar joias');
-          }
-        });
-      }
+    // Verifica se algum filtro foi realmente aplicado
+    if (Object.keys(filtros).length === 0) {
+      // Se nenhum filtro está ativo, busca todos
+      this.findAll();
+    } else {
+      // Se há filtros, chama o novo método 'filtrar' do serviço
+      this.joiaService.filtrar(filtros).subscribe({
+        next: (listaFiltrada) => {
+          this.lista = listaFiltrada;
+        },
+        error: (erro) => {
+          this.handleApiError(erro, 'filtrar joias');
+        }
+      });
+    }
   }
 
-   ordenarPorNomeAsc() {
-        this.joiaService.findAllByOrderByNomeAsc().subscribe({
-             next: (listaOrdenada) => { this.lista = listaOrdenada; },
-             error: (erro) => { this.handleApiError(erro, 'ordenar joias por nome'); }
-        });
-    }
+  ordenarPorNomeAsc() {
+    this.joiaService.findAllByOrderByNomeAsc().subscribe({
+      next: (listaOrdenada) => { this.lista = listaOrdenada; },
+      error: (erro) => { this.handleApiError(erro, 'ordenar joias por nome'); }
+    });
+  }
 
   limparFiltros() {
     this.termoPesquisaNome = "";
@@ -187,19 +189,19 @@ export class JoiasListComponent implements OnInit, OnDestroy {
   }
 
   abrirModalFornecedorFiltro() {
-     this.modalFornecedorRef = this.modalService.open(this.modalFornecedoresListFiltro, { modalClass: 'modal-lg' });
+    this.modalFornecedorRef = this.modalService.open(this.modalFornecedoresListFiltro, { modalClass: 'modal-lg' });
   }
 
   onCategoriaSelecionadaFiltro(categoria: Categoria) {
-      this.filtroCategoria = categoria;
-      if(this.modalCategoriaRef) this.modalCategoriaRef.close();
-      this.aplicarFiltros(); // Aplica filtros combinados
+    this.filtroCategoria = categoria;
+    if (this.modalCategoriaRef) this.modalCategoriaRef.close();
+    this.aplicarFiltros(); // Aplica filtros combinados
   }
 
-   onFornecedorSelecionadoFiltro(fornecedor: Fornecedor) {
-      this.filtroFornecedor = fornecedor;
-      if(this.modalFornecedorRef) this.modalFornecedorRef.close();
-      this.aplicarFiltros(); // Aplica filtros combinados
+  onFornecedorSelecionadoFiltro(fornecedor: Fornecedor) {
+    this.filtroFornecedor = fornecedor;
+    if (this.modalFornecedorRef) this.modalFornecedorRef.close();
+    this.aplicarFiltros(); // Aplica filtros combinados
   }
 
   // --- Métodos CRUD (Modal) ---
@@ -214,8 +216,8 @@ export class JoiasListComponent implements OnInit, OnDestroy {
   edit(joia: Joia) {
     this.joiaEdit = JSON.parse(JSON.stringify(joia));
     // Garantir que objetos aninhados existam após a clonagem
-     if (!this.joiaEdit.categoria) this.joiaEdit.categoria = new Categoria();
-     if (!this.joiaEdit.fornecedor) this.joiaEdit.fornecedor = new Fornecedor();
+    if (!this.joiaEdit.categoria) this.joiaEdit.categoria = new Categoria();
+    if (!this.joiaEdit.fornecedor) this.joiaEdit.fornecedor = new Fornecedor();
     this.modalRef = this.modalService.open(this.modalJoiaForm, { modalClass: 'modal-xl' });
   }
 
@@ -234,7 +236,7 @@ export class JoiasListComponent implements OnInit, OnDestroy {
   retornoForm(mensagem: string) {
     Swal.fire({ icon: 'success', title: mensagem, showConfirmButton: false, timer: 1500 });
     this.findAll();
-     if(this.modalRef) { this.modalRef.close(); }
+    if (this.modalRef) { this.modalRef.close(); }
   }
 
   // --- Método para Modo Modal (Seleção de Joia) ---
@@ -244,18 +246,18 @@ export class JoiasListComponent implements OnInit, OnDestroy {
     }
   }
 
-   // --- Função Auxiliar para Erros---
-   handleApiError(erro: any, acao: string) {
-         console.error(`Erro ao ${acao}:`, erro);
-         let msg = `Ocorreu um erro ao ${acao}.`;
-         if (erro.error) {
-             if (typeof erro.error === 'string') { msg = erro.error; }
-              else if (typeof erro.error === 'object' && erro.error.message) { msg = erro.error.message; }
-               else if(typeof erro.error === 'object') {
-                  const messages = Object.values(erro.error);
-                  if(messages.length > 0) { msg = messages.join('; '); }
-             }
-         } else if (erro.message) { msg = erro.message; }
-         Swal.fire({ icon: 'error', title: 'Erro', text: msg });
-     }
+  // --- Função Auxiliar para Erros---
+  handleApiError(erro: any, acao: string) {
+    console.error(`Erro ao ${acao}:`, erro);
+    let msg = `Ocorreu um erro ao ${acao}.`;
+    if (erro.error) {
+      if (typeof erro.error === 'string') { msg = erro.error; }
+      else if (typeof erro.error === 'object' && erro.error.message) { msg = erro.error.message; }
+      else if (typeof erro.error === 'object') {
+        const messages = Object.values(erro.error);
+        if (messages.length > 0) { msg = messages.join('; '); }
+      }
+    } else if (erro.message) { msg = erro.message; }
+    Swal.fire({ icon: 'error', title: 'Erro', text: msg });
+  }
 }

@@ -34,23 +34,23 @@ export class JoiasFormComponent implements OnInit {
   @ViewChild("modalFornecedoresList") modalFornecedoresList!: TemplateRef<any>;
   modalFornecedorRef!: MdbModalRef<any>;
 
-   ngOnInit(): void {
-     if (!this.joiaEdit.categoria) {
-         this.joiaEdit.categoria = new Categoria();
-     }
-     if (!this.joiaEdit.fornecedor) {
-          this.joiaEdit.fornecedor = new Fornecedor();
-     }
-   }
+  ngOnInit(): void {
+    if (!this.joiaEdit.categoria) {
+      this.joiaEdit.categoria = new Categoria();
+    }
+    if (!this.joiaEdit.fornecedor) {
+      this.joiaEdit.fornecedor = new Fornecedor();
+    }
+  }
 
   save() {
     if (!this.joiaEdit.categoria || !this.joiaEdit.categoria.id) {
-       Swal.fire('Erro', 'Selecione uma Categoria válida.', 'error');
-       return;
+      Swal.fire('Erro', 'Selecione uma Categoria válida.', 'error');
+      return;
     }
-     if (!this.joiaEdit.fornecedor || !this.joiaEdit.fornecedor.id) {
-       Swal.fire('Erro', 'Selecione um Fornecedor válido.', 'error');
-       return;
+    if (!this.joiaEdit.fornecedor || !this.joiaEdit.fornecedor.id) {
+      Swal.fire('Erro', 'Selecione um Fornecedor válido.', 'error');
+      return;
     }
 
     if (this.joiaEdit.id > 0) {
@@ -66,7 +66,7 @@ export class JoiasFormComponent implements OnInit {
     }
   }
 
-   // Métodos para abrir os modais
+  // Métodos para abrir os modais
   buscarCategoria() {
     this.modalCategoriaRef = this.modalService.open(this.modalCategoriasList, { modalClass: 'modal-lg' });
   }
@@ -86,22 +86,22 @@ export class JoiasFormComponent implements OnInit {
     this.modalFornecedorRef.close(); // Fecha o modal
   }
 
-   // Helper para tratar erros
-   handleError(erro: any, acao: string) {
+  // Helper para tratar erros
+  handleError(erro: any, acao: string) {
     console.error(`Erro ao ${acao} joia:`, erro);
     let errorMessage = `Erro ao ${acao} joia.`;
     if (erro.error) {
       if (typeof erro.error === 'object' && erro.error !== null) {
-         // Se for um mapa de erros (validação), junta as mensagens
+        // Se for um mapa de erros (validação), junta as mensagens
         errorMessage += ` Detalhes: ${Object.entries(erro.error).map(([key, value]) => `${key}: ${value}`).join('; ')}`;
       } else if (typeof erro.error === 'string') {
-         // Se for uma string (erro de regra de negócio ou exceção genérica), usa a mensagem direta
+        // Se for uma string (erro de regra de negócio ou exceção genérica), usa a mensagem direta
         errorMessage = erro.error;
       }
     } else if (erro.message) {
-       errorMessage += ` ${erro.message}`;
+      errorMessage += ` ${erro.message}`;
     }
     Swal.fire({ icon: 'error', title: `Erro ao ${acao}`, text: errorMessage });
-}
+  }
 
 }

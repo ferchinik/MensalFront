@@ -1,22 +1,23 @@
+/* src/app/components/layout/menu/menu.component.scss */
 :host {
-  background-color: #ff69b4;
-  
+  // A cor de fundo já é definida pela classe .bg-dark no HTML
   .navbar {
-    background-color: #ff69b4;
-    padding: 1rem;
-    
-    .navbar-brand, .nav-link {
-      color: white !important;
-      
-      &:hover {
-        color: #ffebf2 !important;
-      }
-    }
-    
-    .active {
-      font-weight: bold;
-      background-color: rgba(255, 255, 255, 0.1);
-      border-radius: 5px;
-    }
+    padding: 0.75rem 1.5rem;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  }
+
+  .navbar-brand {
+    font-weight: bold;
+    font-size: 1.25rem;
+  }
+
+  .nav-link {
+    transition: color 0.2s ease-in-out;
+  }
+
+  .nav-link.active {
+    font-weight: 500;
+    // Cor primária ($my-gold) para o link ativo
+    color: #B08D57 !important;
   }
 }

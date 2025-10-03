@@ -9,6 +9,7 @@ import { Pedido } from '../models/pedido';
 export class PedidoService {
 
   API = 'http://localhost:8080/api/pedidos';
+  API_URL_DASHBOARD = 'http://localhost:8080/api/dashboard'
   http = inject(HttpClient);
 
   constructor() { }
@@ -53,5 +54,9 @@ export class PedidoService {
       .set('startDate', startStr)
       .set('endDate', endStr);
     return this.http.get<Pedido[]>(`${this.API}/findByDataPedidoBetween`, { params });
+  }
+
+  getFaturamentoTotal(): Observable<{ valorTotal: number }> {
+    return this.http.get<{ valorTotal: number }>(`${this.API_URL_DASHBOARD}/faturamento`);
   }
 }

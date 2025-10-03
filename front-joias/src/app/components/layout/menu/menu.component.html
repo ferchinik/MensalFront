@@ -1,36 +1,59 @@
 <nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
-  <!-- Use bg-dark ou sua cor personalizada, sticky-top para fixar -->
   <div class="container-fluid">
-    <a class="navbar-brand" routerLink="/admin">Joias</a> <!-- Link para a página inicial do admin -->
+    @if (isLoggedIn() && hasRole('ROLE_ADMIN')) {
+    <a class="navbar-brand" routerLink="/admin">Joias Admin</a>
+    } @else if (isLoggedIn() && hasRole('ROLE_USER')) {
+    <a class="navbar-brand" routerLink="/admin">Joias</a> }
+    @else {
+    <a class="navbar-brand" routerLink="/login">Joias</a> }
     <button class="navbar-toggler" type="button" (click)="basicNavbar.toggle()" aria-expanded="false"
       aria-label="Toggle navigation">
       <i class="fas fa-bars"></i>
     </button>
     <div class="collapse navbar-collapse" id="navbarSupportedContent" mdbCollapse #basicNavbar="mdbCollapse">
+      @if (isLoggedIn()) {
       <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-        <!-- Links para as listas de cada entidade -->
+        @if (hasRole('ROLE_ADMIN') || hasRole('ROLE_USER')) {
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/admin/dashboard" routerLinkActive="active">Dashboard</a>
+        </li>
+        }
+        @if (hasRole('ROLE_ADMIN') || hasRole('ROLE_USER')) {
         <li class="nav-item">
           <a class="nav-link" routerLink="/admin/categorias" routerLinkActive="active">Categorias</a>
         </li>
-        <li class="nav-item">
+        }
+        @if (hasRole('ROLE_ADMIN') || hasRole('ROLE_USER')) { <li class="nav-item">
           <a class="nav-link" routerLink="/admin/clientes" routerLinkActive="active">Clientes</a>
         </li>
-        <li class="nav-item">
+        }
+        @if (hasRole('ROLE_ADMIN')) { <li class="nav-item">
           <a class="nav-link" routerLink="/admin/fornecedores" routerLinkActive="active">Fornecedores</a>
         </li>
+        }
+        @if (hasRole('ROLE_ADMIN') || hasRole('ROLE_USER')) {
         <li class="nav-item">
           <a class="nav-link" routerLink="/admin/joias" routerLinkActive="active">Joias</a>
         </li>
+        }
+        @if (hasRole('ROLE_ADMIN') || hasRole('ROLE_USER')) {
         <li class="nav-item">
           <a class="nav-link" routerLink="/admin/pedidos" routerLinkActive="active">Pedidos</a>
         </li>
+        }
       </ul>
-      <ul class="navbar-nav ms-auto mb-2 mb-lg-0"> <!-- Botão Sair alinhado à direita -->
+      <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
         <li class="nav-item">
-          <!-- Adicione lógica de logout real se necessário -->
-          <a class="nav-link" routerLink="/login">Sair <i class="fas fa-sign-out-alt"></i></a>
+          <a class="nav-link" (click)="logout()" style="cursor: pointer;">Sair <i class="fas fa-sign-out-alt"></i></a>
         </li>
       </ul>
+      } @else {
+      <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/login" routerLinkActive="active">Login</a>
+        </li>
+      </ul>
+      }
     </div>
   </div>
 </nav>

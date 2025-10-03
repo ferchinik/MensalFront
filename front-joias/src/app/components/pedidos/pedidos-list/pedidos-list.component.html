@@ -58,7 +58,9 @@
               <th scope="col">Data</th>
               <th scope="col">Cliente</th>
               <th scope="col">Joias (Qtd)</th>
+              @if (authService.hasRole('ROLE_ADMIN')) {
               <th scope="col" class="text-center">Ações</th>
+              }
             </tr>
           </thead>
           <tbody>
@@ -69,7 +71,7 @@
               <td>{{ pedido.cliente.nome }}</td>
               <td>{{ pedido.joias.length || 0 }} item(ns)</td>
               <td class="text-center">
-                @if (!modoModal) {
+                @if (!modoModal && authService.hasRole('ROLE_ADMIN')) {
                 <button class="btn btn-primary btn-sm me-2" (click)="edit(pedido)" title="Editar">
                   <i class="fas fa-pencil-alt"></i> Editar
                 </button>

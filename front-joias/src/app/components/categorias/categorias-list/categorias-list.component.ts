@@ -5,6 +5,7 @@ import { MdbModalModule, MdbModalRef, MdbModalService } from 'mdb-angular-ui-kit
 import { Categoria } from '../../../models/categoria';
 import { CategoriaService } from '../../../services/categoria.service';
 import { CategoriasFormComponent } from '../categorias-form/categorias-form.component';
+import { AuthService } from '../../../services/auth.service';
 
 @Component({
     selector: 'app-categorias-list',
@@ -22,6 +23,7 @@ export class CategoriasListComponent implements OnInit {
     @Output() meuEvento = new EventEmitter<Categoria>();
 
     categoriaService = inject(CategoriaService);
+    authService = inject(AuthService)
     modalService = inject(MdbModalService);
 
     @ViewChild("modalCategoriaForm") modalCategoriaForm!: TemplateRef<any>;
@@ -34,14 +36,14 @@ export class CategoriasListComponent implements OnInit {
 
     ngOnInit(): void {
         this.findAll();
-      }
+    }
 
-      findAll(showConfirmation: boolean = false) { // Adiciona parâmetro
+    findAll(showConfirmation: boolean = false) { // Adiciona parâmetro
         this.categoriaService.findAll().subscribe({
             next: (listaRetornada) => {
                 this.lista = listaRetornada;
                 if (showConfirmation) { // Adiciona verificação e toast
-                     Swal.fire({toast: true, position: 'top-end', icon: 'info', title: 'Filtros limpos. Lista completa carregada.', showConfirmButton: false, timer: 2000});
+                    Swal.fire({ toast: true, position: 'top-end', icon: 'info', title: 'Filtros limpos. Lista completa carregada.', showConfirmButton: false, timer: 2000 });
                 }
             },
             error: (erro) => {
@@ -53,7 +55,7 @@ export class CategoriasListComponent implements OnInit {
                 });
             }
         });
-      }
+    }
 
     pesquisar() {
         if (this.termoPesquisa && this.termoPesquisa.trim().length > 0) {
@@ -82,19 +84,19 @@ export class CategoriasListComponent implements OnInit {
 
     ordenarAZ() {
         this.categoriaService.findAllByOrderByNomeAsc().subscribe({
-          next: (listaOrdenada) => {
-            this.lista = listaOrdenada; // Atualiza a lista com os dados ordenados
-          },
-          error: (erro) => {
-            console.error(erro);
-            Swal.fire({
-              icon: 'error',
-              title: 'Erro ao ordenar categorias',
-              text: erro.error?.message || erro.error || 'Ocorreu um erro inesperado.'
-            });
-          }
+            next: (listaOrdenada) => {
+                this.lista = listaOrdenada; // Atualiza a lista com os dados ordenados
+            },
+            error: (erro) => {
+                console.error(erro);
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Erro ao ordenar categorias',
+                    text: erro.error?.message || erro.error || 'Ocorreu um erro inesperado.'
+                });
+            }
         });
-      }
+    }
 
     new() {
         this.categoriaEdit = new Categoria();
@@ -124,7 +126,7 @@ export class CategoriasListComponent implements OnInit {
                 this.categoriaService.delete(categoria.id).subscribe({
                     next: (mensagem) => {
                         Swal.fire('Excluído!', mensagem, 'success');
-                        this.findAll(); 
+                        this.findAll();
                     },
                     error: (erro) => {
                         console.error(erro);
@@ -144,15 +146,15 @@ export class CategoriasListComponent implements OnInit {
             icon: 'success',
             title: mensagem,
             showConfirmButton: false,
-            timer: 1500 
+            timer: 1500
         });
-        this.findAll(); 
-        this.modalRef.close(); 
+        this.findAll();
+        this.modalRef.close();
     }
 
     selecionar(categoria: Categoria) {
         if (this.modoModal) {
-            this.meuEvento.emit(categoria); 
+            this.meuEvento.emit(categoria);
         }
     }
 }

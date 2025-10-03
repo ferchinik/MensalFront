@@ -68,7 +68,9 @@
             <tr>
               <th scope="col">ID</th>
               <th scope="col">Nome</th>
+              @if (authService.hasRole('ROLE_ADMIN')) {
               <th scope="col" class="text-center">Ações</th>
+              }
             </tr>
           </thead>
           <tbody>
@@ -77,17 +79,16 @@
               <td>{{ categoria.id }}</td>
               <td>{{ categoria.nome }}</td>
               <td class="d-flex justify-content-center">
-                @if (!modoModal) {
+                @if (modoModal) {
+                <button class="btn btn-success btn-sm" (click)="selecionar(categoria)" title="Selecionar">
+                  <i class="fas fa-check"></i> Selecionar
+                </button>
+                } @else if (authService.hasRole('ROLE_ADMIN')) {
                 <button class="btn btn-primary btn-sm me-2" (click)="edit(categoria)" title="Editar">
                   <i class="fas fa-pencil-alt"></i> Editar
                 </button>
                 <button class="btn btn-danger btn-sm" (click)="delete(categoria)" title="Excluir">
                   <i class="fas fa-trash-alt"></i> Excluir
-                </button>
-                }
-                @if (modoModal) {
-                <button class="btn btn-success btn-sm" (click)="selecionar(categoria)" title="Selecionar">
-                  <i class="fas fa-check"></i> Selecionar
                 </button>
                 }
               </td>

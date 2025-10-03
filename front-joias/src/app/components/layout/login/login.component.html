@@ -1,31 +1,90 @@
-<div class="container mt-5">
-  <div class="row justify-content-center">
-    <div class="col-md-6 col-lg-5">
-      <div class="card shadow-sm">
-        <div class="card-body p-4">
-          <div class="text-center mb-4">
-            <img src="/logo-joia.png" alt="Logo Joalheria" class="img-fluid mb-3" style="max-height: 100px;">
-            <h3 class="card-title">Sistema de Estoque - Joias</h3>
-          </div>
-          <form #loginForm="ngForm" (ngSubmit)="logar()">
-            <mdb-form-control class="mb-4">
-              <input mdbInput type="text" id="username" class="form-control" name="username"
-                [(ngModel)]="login.username" required />
-              <label mdbLabel class="form-label" for="username">Usuário</label>
-            </mdb-form-control>
-
-            <mdb-form-control class="mb-4">
-              <input mdbInput type="password" id="password" class="form-control" name="password"
-                [(ngModel)]="login.password" required (keyup.enter)="logar()" />
-              <label mdbLabel class="form-label" for="password">Senha</label>
-            </mdb-form-control>
-
-            <button mdbRipple type="submit" class="btn btn-primary btn-block mb-4" [disabled]="!loginForm.valid">
-              Entrar
-            </button>
-          </form>
+<div class="login-container">
+  <div class="login-wrapper">
+    <div class="login-card">
+      <div class="login-header">
+        <div class="login-logo">
+          <i class="fas fa-gem"></i>
         </div>
+        <h1 class="login-title">Sistema de Estoque</h1>
+        <p class="login-subtitle">Acesse sua conta para continuar</p>
       </div>
+      
+      <form #loginForm="ngForm" (ngSubmit)="logar()" class="login-form">
+        <div class="form-group">
+          <label for="username">Usuário</label>
+          <div class="input-group">
+            <span class="input-group-text">
+              <i class="fas fa-user"></i>
+            </span>
+            <input
+              type="text"
+              id="username"
+              class="form-control"
+              name="username"
+              [(ngModel)]="loginData.username"
+              required
+              #usernameInput="ngModel"
+              placeholder="Digite seu usuário"
+            />
+          </div>
+          @if (usernameInput.invalid && (usernameInput.dirty || usernameInput.touched)) {
+            <div class="error-message">
+              Por favor, informe o usuário
+            </div>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="password">Senha</label>
+          <div class="input-group">
+            <span class="input-group-text">
+              <i class="fas fa-lock"></i>
+            </span>
+            <input
+              type="password"
+              id="password"
+              class="form-control"
+              name="password"
+              [(ngModel)]="loginData.password"
+              required
+              (keyup.enter)="logar()"
+              #passwordInput="ngModel"
+              placeholder="Digite sua senha"
+            />
+          </div>
+          @if (passwordInput.invalid && (passwordInput.dirty || passwordInput.touched)) {
+            <div class="error-message">
+              Por favor, informe a senha
+            </div>
+          }
+        </div>
+
+        @if (errorMessage) {
+          <div class="alert alert-danger" role="alert">
+            <i class="fas fa-exclamation-circle me-2"></i>
+          </div>
+        }
+
+        <button
+          type="submit"
+          class="btn-login"
+          [class.loading]="loading"
+          [disabled]="loginForm.invalid || loading"
+        >
+          @if (loading) {
+            <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+            <span>Entrando...</span>
+          } @else {
+            <i class="fas fa-sign-in-alt me-2"></i>
+            <span>Entrar</span>
+          }
+        </button>
+        
+        <div class="text-center mt-4">
+          <small class="text-muted">
+            © {{ currentYear }} Sistema de Estoque. Todos os direitos reservados.
+          </small>
+        </div>
+      </form>
     </div>
   </div>
-</div>
