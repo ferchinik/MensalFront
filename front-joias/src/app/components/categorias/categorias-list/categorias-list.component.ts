@@ -5,12 +5,13 @@ import { MdbModalModule, MdbModalRef, MdbModalService } from 'mdb-angular-ui-kit
 import { Categoria } from '../../../models/categoria';
 import { CategoriaService } from '../../../services/categoria.service';
 import { CategoriasFormComponent } from '../categorias-form/categorias-form.component';
-import { AuthService } from '../../../services/auth.service';
+import { KeycloakService } from 'keycloak-angular'; // Importação do Keycloak
+import { CommonModule } from '@angular/common';
 
 @Component({
     selector: 'app-categorias-list',
     standalone: true,
-    imports: [FormsModule, MdbModalModule, CategoriasFormComponent],
+    imports: [FormsModule, MdbModalModule, CategoriasFormComponent, CommonModule],
     templateUrl: './categorias-list.component.html',
     styleUrls: ['./categorias-list.component.scss']
 })
@@ -22,32 +23,39 @@ export class CategoriasListComponent implements OnInit {
     @Input() modoModal: boolean = false;
     @Output() meuEvento = new EventEmitter<Categoria>();
 
+    // Injeção dos serviços
     categoriaService = inject(CategoriaService);
-    authService = inject(AuthService)
+    keycloakService = inject(KeycloakService);
     modalService = inject(MdbModalService);
 
     @ViewChild("modalCategoriaForm") modalCategoriaForm!: TemplateRef<any>;
     modalRef!: MdbModalRef<any>;
 
-    constructor() {
-
-        this.findAll();
-    }
+    constructor() {}
 
     ngOnInit(): void {
         this.findAll();
     }
 
-    findAll(showConfirmation: boolean = false) { // Adiciona parâmetro
+    // Verifica se o usuário tem a função necessária
+    hasRole(role: string): boolean {
+      const userRoles = this.keycloakService.getUserRoles();
+      // Permite tanto ADMIN quanto VENDEDOR para gerenciar categorias
+      if (role === 'ADMIN' || role === 'VENDEDOR') {
+        return userRoles.includes('ADMIN') || userRoles.includes('VENDEDOR');
+      }
+      return userRoles.includes(role);
+    }
+
+    findAll(showConfirmation: boolean = false) {
         this.categoriaService.findAll().subscribe({
             next: (listaRetornada) => {
                 this.lista = listaRetornada;
-                if (showConfirmation) { // Adiciona verificação e toast
+                if (showConfirmation) {
                     Swal.fire({ toast: true, position: 'top-end', icon: 'info', title: 'Filtros limpos. Lista completa carregada.', showConfirmButton: false, timer: 2000 });
                 }
             },
             error: (erro) => {
-                console.error(erro);
                 Swal.fire({
                     icon: 'error',
                     title: 'Erro ao buscar categorias',
@@ -60,20 +68,13 @@ export class CategoriasListComponent implements OnInit {
     pesquisar() {
         if (this.termoPesquisa && this.termoPesquisa.trim().length > 0) {
             this.categoriaService.findByNomeContaining(this.termoPesquisa.trim()).subscribe({
-                next: (listaFiltrada) => {
-                    this.lista = listaFiltrada;
-                },
+                next: (listaFiltrada) => { this.lista = listaFiltrada; },
                 error: (erro) => {
-                    console.error(erro);
-                    Swal.fire({
-                        icon: 'error',
-                        title: 'Erro ao pesquisar categorias',
-                        text: erro.error?.message || erro.error || 'Ocorreu um erro inesperado.'
-                    });
+                    Swal.fire({ icon: 'error', title: 'Erro ao pesquisar', text: erro.error?.message });
                 }
             });
         } else {
-            this.findAll(); // Se a pesquisa estiver vazia, busca todos
+            this.findAll();
         }
     }
 
@@ -84,72 +85,68 @@ export class CategoriasListComponent implements OnInit {
 
     ordenarAZ() {
         this.categoriaService.findAllByOrderByNomeAsc().subscribe({
-            next: (listaOrdenada) => {
-                this.lista = listaOrdenada; // Atualiza a lista com os dados ordenados
-            },
+            next: (listaOrdenada) => { this.lista = listaOrdenada; },
             error: (erro) => {
-                console.error(erro);
-                Swal.fire({
-                    icon: 'error',
-                    title: 'Erro ao ordenar categorias',
-                    text: erro.error?.message || erro.error || 'Ocorreu um erro inesperado.'
-                });
+                Swal.fire({ icon: 'error', title: 'Erro ao ordenar', text: erro.error?.message });
             }
         });
     }
 
     new() {
         this.categoriaEdit = new Categoria();
-        this.modalRef = this.modalService.open(this.modalCategoriaForm, {
-            modalClass: 'modal-md'
+        this.modalRef = this.modalService.open(this.modalCategoriaForm, { 
+            modalClass: 'modal-dialog-centered',
+            ignoreBackdropClick: true,
+            keyboard: false
         });
     }
 
     edit(categoria: Categoria) {
-        this.categoriaEdit = { ...categoria };
-        this.modalRef = this.modalService.open(this.modalCategoriaForm, {
-            modalClass: 'modal-md'
+        this.categoriaEdit = Object.assign({}, categoria);
+        this.modalRef = this.modalService.open(this.modalCategoriaForm, { 
+            modalClass: 'modal-dialog-centered',
+            ignoreBackdropClick: true,
+            keyboard: false
         });
     }
+
     delete(categoria: Categoria) {
         Swal.fire({
             title: `Confirmar exclusão de "${categoria.nome}"?`,
-            text: "Esta ação não pode ser desfeita!",
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#d33',
-            cancelButtonColor: '#3085d6',
-            confirmButtonText: 'Sim, excluir!',
-            cancelButtonText: 'Cancelar'
+            cancelButtonText: 'Cancelar',
+            confirmButtonText: 'Sim, excluir!'
         }).then((result) => {
             if (result.isConfirmed) {
                 this.categoriaService.delete(categoria.id).subscribe({
                     next: (mensagem) => {
-                        Swal.fire('Excluído!', mensagem, 'success');
-                        this.findAll();
+                        this.onFormSubmit(mensagem);
                     },
                     error: (erro) => {
-                        console.error(erro);
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Erro ao excluir categoria',
-                            text: erro.error?.message || erro.error || 'Ocorreu um erro inesperado.'
-                        });
+                        Swal.fire({ icon: 'error', title: 'Erro ao excluir', text: erro.error?.message });
                     }
                 });
             }
         });
     }
 
-    retornoForm(mensagem: string) {
-        Swal.fire({
-            icon: 'success',
-            title: mensagem,
-            showConfirmButton: false,
-            timer: 1500
-        });
+    onFormSubmit(mensagem: string) {
+        this.modalRef?.close();
         this.findAll();
-        this.modalRef.close();
+        Swal.fire({ 
+            toast: true, 
+            position: 'top-end', 
+            icon: 'success', 
+            title: mensagem, 
+            showConfirmButton: false, 
+            timer: 2000 
+        });
+    }
+
+    retornoForm(mensagem: string) {
+        this.onFormSubmit(mensagem);
     }
 
     selecionar(categoria: Categoria) {

@@ -7,8 +7,7 @@ import { Joia } from '../models/joia';
   providedIn: 'root'
 })
 export class JoiaService {
-
-  API = 'http://localhost:8080/api/joias';
+  API = 'http://localhost:8081/api/joias';
   http = inject(HttpClient);
 
   constructor() { }
@@ -40,7 +39,6 @@ export class JoiaService {
   filtrar(filtros: any): Observable<Joia[]> {
     let params = new HttpParams();
 
-    // Adiciona parâmetros apenas se eles tiverem um valor válido
     if (filtros.nome) {
       params = params.set('nome', filtros.nome);
     }
@@ -50,11 +48,9 @@ export class JoiaService {
     if (filtros.fornecedorId) {
       params = params.set('fornecedorId', filtros.fornecedorId.toString());
     }
-    // Verifica se precoMin não é nulo nem undefined antes de adicionar
     if (filtros.precoMin !== null && filtros.precoMin !== undefined) {
       params = params.set('precoMin', filtros.precoMin.toString());
     }
-    // Chama o endpoint /filtrar
     return this.http.get<Joia[]>(`${this.API}/filtrar`, { params });
   }
 }

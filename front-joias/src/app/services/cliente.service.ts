@@ -7,13 +7,11 @@ import { Cliente } from '../models/cliente';
   providedIn: 'root'
 })
 export class ClienteService {
-
-  API = 'http://localhost:8080/api/clientes';
+  API = 'http://localhost:8081/api/clientes';
   http = inject(HttpClient);
 
   constructor() { }
 
-  // --- CRUD Básico ---
   findAll(): Observable<Cliente[]> {
     return this.http.get<Cliente[]>(`${this.API}/findAll`);
   }
@@ -34,7 +32,6 @@ export class ClienteService {
     return this.http.delete<string>(`${this.API}/delete/${id}`, { responseType: 'text' as 'json' });
   }
 
-  // --- Filtros Personalizados ---
   findByEmail(email: string): Observable<Cliente> {
     const params = new HttpParams().set('email', email);
     return this.http.get<Cliente>(`${this.API}/findByEmail`, { params });
@@ -45,7 +42,7 @@ export class ClienteService {
     return this.http.get<Cliente[]>(`${this.API}/findByNomeContaining`, { params });
   }
 
-   findByPedidosIsNotEmpty(): Observable<Cliente[]> {
+  findByPedidosIsNotEmpty(): Observable<Cliente[]> {
     return this.http.get<Cliente[]>(`${this.API}/findByPedidosIsNotEmpty`);
   }
 

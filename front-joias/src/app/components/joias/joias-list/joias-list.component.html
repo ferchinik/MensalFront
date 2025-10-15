@@ -14,7 +14,6 @@
       @if (!modoModal) {
       <div class="card mb-3">
         <div class="card-body bg-light">
-          <!-- Linha 1: Campos de Filtro -->
           <div class="row g-3">
             <div class="col-md-3">
               <label for="filtroNomeJoia" class="form-label">Pesquisar por Nome</label>
@@ -47,7 +46,6 @@
                 [(ngModel)]="filtroPrecoMin" (input)="onPrecoPesquisaInput()" min="0" step="0.01" />
             </div>
           </div>
-          <!-- Linha 2: Botões de Ação dos Filtros -->
           <div class="row mt-3">
             <div class="col-12 d-flex justify-content-end gap-2">
               <button class="btn btn-outline-dark btn-sm" type="button" (click)="ordenarPorNomeAsc()"
@@ -63,7 +61,6 @@
         </div>
       </div>
       } @else {
-      <!-- Versão para modo modal -->
       <div class="mb-3">
         <div class="input-group input-group-sm">
           <input type="text" class="form-control" placeholder="Pesquisar joia por nome..."
@@ -83,7 +80,6 @@
       </div>
       }
 
-      <!-- Tabela -->
       <div class="table-responsive">
         <table class="table table-hover table-sm">
           <thead>
@@ -93,7 +89,7 @@
               <th scope="col">Preço</th>
               <th scope="col">Categoria</th>
               <th scope="col">Fornecedor</th>
-              @if (authService.hasRole('ROLE_ADMIN')) {
+              @if (hasRole('ADMIN')) {
               <th scope="col" class="text-center">Ações</th>
               }
             </tr>
@@ -107,7 +103,7 @@
               <td>{{ joia.categoria.nome || 'N/A' }}</td>
               <td>{{ joia.fornecedor.nome || 'N/A' }}</td>
               <td class="text-center">
-                @if (!modoModal && authService.hasRole('ROLE_ADMIN')) {
+                @if (!modoModal && hasRole('ADMIN')) {
                 <button class="btn btn-primary btn-sm me-2" (click)="edit(joia)" title="Editar">
                   <i class="fas fa-pencil-alt"></i> Editar
                 </button>

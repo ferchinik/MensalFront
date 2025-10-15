@@ -7,14 +7,12 @@ import { Pedido } from '../models/pedido';
   providedIn: 'root'
 })
 export class PedidoService {
-
-  API = 'http://localhost:8080/api/pedidos';
-  API_URL_DASHBOARD = 'http://localhost:8080/api/dashboard'
+  API = 'http://localhost:8081/api/pedidos';
+  API_URL_DASHBOARD = 'http://localhost:8081/api/dashboard';
   http = inject(HttpClient);
 
   constructor() { }
 
-  // --- CRUD Básico ---
   findAll(): Observable<Pedido[]> {
     return this.http.get<Pedido[]>(`${this.API}/findAll`);
   }
@@ -35,7 +33,6 @@ export class PedidoService {
     return this.http.delete<string>(`${this.API}/delete/${id}`, { responseType: 'text' as 'json' });
   }
 
-  // --- Filtros (Baseado no PedidoRepository) ---
   findByClienteNomeContaining(nomeCliente: string): Observable<Pedido[]> {
     const params = new HttpParams().set('nomeCliente', nomeCliente);
     return this.http.get<Pedido[]>(`${this.API}/findByClienteNomeContaining`, { params });

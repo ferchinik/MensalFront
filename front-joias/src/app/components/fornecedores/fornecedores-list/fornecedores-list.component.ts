@@ -2,6 +2,7 @@ import { Component, EventEmitter, inject, Input, Output, TemplateRef, ViewChild 
 import { FormsModule } from '@angular/forms';
 import Swal from 'sweetalert2';
 import { MdbModalModule, MdbModalRef, MdbModalService } from 'mdb-angular-ui-kit/modal';
+import { KeycloakService } from 'keycloak-angular';
 import { Fornecedor } from '../../../models/fornecedor';
 import { FornecedorService } from '../../../services/fornecedor.service';
 import { FornecedoresFormComponent } from '../fornecedores-form/fornecedores-form.component';
@@ -10,7 +11,7 @@ import { CommonModule } from '@angular/common';
 @Component({
   selector: 'app-fornecedores-list',
   standalone: true,
-  imports: [FormsModule, MdbModalModule, CommonModule, FornecedoresFormComponent],
+  imports: [CommonModule, FormsModule, MdbModalModule, FornecedoresFormComponent],
   templateUrl: './fornecedores-list.component.html',
   styleUrls: ['./fornecedores-list.component.scss']
 })
@@ -19,12 +20,12 @@ export class FornecedoresListComponent {
   fornecedorEdit: Fornecedor = new Fornecedor();
   termoPesquisa: string = "";
 
-
   @Input() modoModal: boolean = false; // Recebe true se o componente for usado dentro de um modal
   @Output() meuEvento = new EventEmitter<Fornecedor>(); // Emite o Fornecedor selecionado
 
   // Injeção de serviços
   fornecedorService = inject(FornecedorService);
+  keycloakService = inject(KeycloakService);
   modalService = inject(MdbModalService);
 
   // Referência ao template do modal que contém o formulário
@@ -33,6 +34,10 @@ export class FornecedoresListComponent {
 
   constructor() {
     this.findAll(); // Busca todos os fornecedores ao inicializar
+  }
+
+  hasRole(role: string): boolean {
+    return this.keycloakService.getUserRoles().includes(role);
   }
 
   // Busca todos os fornecedores
@@ -45,22 +50,30 @@ export class FornecedoresListComponent {
          }
       },
       error: (erro) => {
-        this.handleApiError(erro, 'buscar todos os fornecedores');
-        // Swal.fire({ icon: 'error', title: 'Erro ao buscar fornecedores', text: erro.error?.message || erro.error || 'Erro desconhecido' });
+        console.error(erro);
+        Swal.fire({
+          icon: 'error',
+          title: 'Erro ao buscar fornecedores',
+          text: erro.error?.message || erro.error || 'Ocorreu um erro inesperado.'
+        });
       }
     });
   }
 
   pesquisar() {
-     if (this.termoPesquisa.trim().length > 0) {
+     if (this.termoPesquisa && this.termoPesquisa.trim().length > 0) {
          // Usa o método findByNomeContaining do service
          this.fornecedorService.findByNomeContaining(this.termoPesquisa.trim()).subscribe({
               next: (listaFiltrada) => {
                  this.lista = listaFiltrada;
               },
               error: (erro) => {
-                  this.handleApiError(erro, `pesquisar por nome "${this.termoPesquisa}"`);
-                  // Swal.fire({ icon: 'error', title: 'Erro na pesquisa', text: erro.error?.message || erro.error || 'Erro desconhecido' });
+                  console.error(erro);
+                  Swal.fire({
+                    icon: 'error',
+                    title: 'Erro ao pesquisar fornecedores',
+                    text: erro.error?.message || erro.error || 'Ocorreu um erro inesperado.'
+                  });
               }
          });
      } else {
@@ -79,29 +92,12 @@ export class FornecedoresListComponent {
         this.lista = listaOrdenada;
       },
       error: (erro) => {
-        this.handleApiError(erro, 'ordenar fornecedores A-Z');
-      }
-    });
-  }
-
-  filtrarComJoias() {
-    this.fornecedorService.findByJoiasIsNotEmpty().subscribe({
-      next: (listaFiltrada) => {
-        this.lista = listaFiltrada;
-      },
-      error: (erro) => {
-        this.handleApiError(erro, 'filtrar fornecedores com joias');
-      }
-    });
-  }
-
-  filtrarSemJoias() {
-    this.fornecedorService.findByJoiasIsEmpty().subscribe({
-      next: (listaFiltrada) => {
-        this.lista = listaFiltrada;
-      },
-      error: (erro) => {
-         this.handleApiError(erro, 'filtrar fornecedores sem joias');
+        console.error(erro);
+        Swal.fire({
+          icon: 'error',
+          title: 'Erro ao ordenar fornecedores',
+          text: erro.error?.message || erro.error || 'Ocorreu um erro inesperado.'
+        });
       }
     });
   }
@@ -121,6 +117,7 @@ export class FornecedoresListComponent {
   delete(fornecedor: Fornecedor) {
     Swal.fire({
       title: `Confirmar exclusão de "${fornecedor.nome}"?`,
+      text: "Esta ação não pode ser desfeita!",
       icon: 'warning',
       showCancelButton: true,
       confirmButtonColor: '#d33',
@@ -135,9 +132,12 @@ export class FornecedoresListComponent {
             this.findAll(); // Recarrega a lista após excluir
           },
           error: (erro) => {
-             // Exibe o erro vindo do backend!
-             this.handleApiError(erro, `excluir fornecedor "${fornecedor.nome}"`);
-            // Swal.fire({ icon: 'error', title: 'Erro ao excluir', text: erro.error?.message || erro.error || 'Erro desconhecido' });
+            console.error(erro);
+            Swal.fire({
+              icon: 'error',
+              title: 'Erro ao excluir fornecedor',
+              text: erro.error?.message || erro.error || 'Ocorreu um erro inesperado.'
+            });
           }
         });
       }
@@ -181,6 +181,16 @@ export class FornecedoresListComponent {
             msg = erro.message; // Mensagem de erro genérica do Angular/Http
       }
       Swal.fire({ icon: 'error', title: 'Erro', text: msg });
+  }
+
+  filtrarComJoias() {
+    // Implementar a lógica para filtrar fornecedores que possuem joias
+    console.log('Filtrar fornecedores com joias');
+  }
+
+  filtrarSemJoias() {
+    // Implementar a lógica para filtrar fornecedores que não possuem joias
+    console.log('Filtrar fornecedores sem joias');
   }
 
 }

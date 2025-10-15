@@ -7,13 +7,11 @@ import { Categoria } from '../models/categoria';
   providedIn: 'root'
 })
 export class CategoriaService {
-
-  API = 'http://localhost:8080/api/categorias';
+  API = 'http://localhost:8081/api/categorias';
   http = inject(HttpClient);
 
   constructor() { }
 
-  // --- CRUD Básico ---
   findAll(): Observable<Categoria[]> {
     return this.http.get<Categoria[]>(`${this.API}/findAll`);
   }

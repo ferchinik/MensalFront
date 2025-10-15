@@ -1,33 +1,38 @@
-import { Component, inject } from '@angular/core';
-import { RouterLink, RouterLinkActive, Router } from '@angular/router';
+import { Component, inject, OnInit } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 import { MdbCollapseModule } from 'mdb-angular-ui-kit/collapse';
-import { AuthService } from '../../../services/auth.service'; // Importar AuthService
-import { CommonModule } from '@angular/common'; // Importar CommonModule para *ngIf
+import { CommonModule } from '@angular/common';
+import { KeycloakService } from 'keycloak-angular';
 
 @Component({
   selector: 'app-menu',
   standalone: true,
-  imports: [MdbCollapseModule, RouterLink, RouterLinkActive, CommonModule], // Adicionar CommonModule
+  imports: [MdbCollapseModule, RouterLink, RouterLinkActive, CommonModule],
   templateUrl: './menu.component.html',
   styleUrls: ['./menu.component.scss']
 })
-export class MenuComponent {
-  authService = inject(AuthService); // Injetar AuthService
-  router = inject(Router);
+export class MenuComponent implements OnInit {
+  keycloakService = inject(KeycloakService);
 
-  constructor() {}
+  public isLoggedIn = false;
+  private userRoles: string[] = [];
 
-  // Método para verificar se o usuário tem uma role específica
-  hasRole(role: string): boolean {
-    return this.authService.hasRole(role);
+  async ngOnInit() {
+    this.isLoggedIn = await this.keycloakService.isLoggedIn();
+    if (this.isLoggedIn) {
+      this.userRoles = this.keycloakService.getUserRoles();
+    }
   }
 
-  // Método para verificar se o usuário está logado
-  isLoggedIn(): boolean {
-    return this.authService.isLoggedIn();
+  hasRole(role: string): boolean {
+    return this.userRoles.includes(role);
   }
 
   logout(): void {
-    this.authService.logout();
+    this.keycloakService.logout(window.location.origin);
+  }
+
+  login(): void {
+    this.keycloakService.login();
   }
 }

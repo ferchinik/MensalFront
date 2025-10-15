@@ -4,7 +4,7 @@
     <div class="card-header bg-primary text-white">
       <div class="d-flex justify-content-between align-items-center">
         <h3 class="mb-0"><i class="fas fa-users"></i> Cadastro de Clientes</h3>
-        <button *ngIf="authService.hasRole('ROLE_ADMIN') || authService.hasRole('ROLE_USER')"
+        <button *ngIf="hasRole('ADMIN') || hasRole('USER')"
           class="btn btn-success btn-sm" (click)="new()">
           <i class="fas fa-plus"></i> Novo Cliente
         </button>
@@ -41,11 +41,11 @@
             </div>
           </div>
           <div class="d-flex justify-content-end gap-2 mt-3">
-            <button *ngIf="authService.hasRole('ROLE_ADMIN')" class="btn btn-outline-info btn-sm"
+            <button *ngIf="hasRole('ADMIN')" class="btn btn-outline-info btn-sm"
               (click)="filtrarComPedidos()">
               <i class="fas fa-shopping-cart me-1"></i> Com Pedidos
             </button>
-            <button *ngIf="authService.hasRole('ROLE_ADMIN')" class="btn btn-outline-warning btn-sm"
+            <button *ngIf="hasRole('ADMIN')" class="btn btn-outline-warning btn-sm"
               (click)="filtrarSemPedidos()">
               <i class="fas fa-user-slash me-1"></i> Sem Pedidos
             </button>
@@ -80,7 +80,7 @@
               <th scope="col">ID</th>
               <th scope="col">Nome</th>
               <th scope="col">Email</th>
-              <th *ngIf="authService.hasRole('ROLE_ADMIN')" scope="col" class="text-center">Ações</th>
+              <th *ngIf="hasRole('ADMIN')" scope="col" class="text-center">Ações</th>
             </tr>
           </thead>
           <tbody>
@@ -94,7 +94,7 @@
                 <button class="btn btn-success btn-sm" (click)="selecionar(cliente)" title="Selecionar">
                   <i class="fas fa-check"></i> Selecionar
                 </button>
-                } @else if (authService.hasRole('ROLE_ADMIN')) {
+                } @else if (hasRole('ADMIN')) {
                 <button class="btn btn-primary btn-sm me-2" (click)="edit(cliente)" title="Editar">
                   <i class="fas fa-pencil-alt"></i> Editar
                 </button>

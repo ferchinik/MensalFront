@@ -1,17 +1,17 @@
 import { Component, EventEmitter, inject, Input, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import Swal from 'sweetalert2';
 import { MdbModalModule, MdbModalRef, MdbModalService } from 'mdb-angular-ui-kit/modal';
+import { KeycloakService } from 'keycloak-angular';
 import { Pedido } from '../../../models/pedido';
 import { PedidoService } from '../../../services/pedido.service';
 import { PedidosFormComponent } from '../pedidos-form/pedidos-form.component';
-import { CommonModule } from '@angular/common';
-import { AuthService } from '../../../services/auth.service';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-pedidos-list',
   standalone: true,
-  imports: [FormsModule, MdbModalModule, PedidosFormComponent, CommonModule],
+  imports: [CommonModule, FormsModule, MdbModalModule, PedidosFormComponent],
   templateUrl: './pedidos-list.component.html',
   styleUrls: ['./pedidos-list.component.scss']
 })
@@ -23,23 +23,24 @@ export class PedidosListComponent implements OnInit {
   filtroDataInicio: string = "";
   filtroDataFim: string = "";
 
-  // --- Para Modo Modal ---
   @Input() modoModal: boolean = false;
   @Output() meuEvento = new EventEmitter<Pedido>();
 
-  // Injeção de serviços
   pedidoService = inject(PedidoService);
-  authService = inject(AuthService)
+  keycloakService = inject(KeycloakService);
   modalService = inject(MdbModalService);
 
-  // Referência ao template do modal do formulário
   @ViewChild("modalPedidoForm") modalPedidoForm!: TemplateRef<any>;
   modalRef!: MdbModalRef<any>;
 
   constructor() { }
 
   ngOnInit(): void {
-    this.findAll(); // Busca todos os pedidos ao inicializar
+    this.findAll();
+  }
+
+  hasRole(role: string): boolean {
+    return this.keycloakService.getUserRoles().includes(role);
   }
 
   findAll(showConfirmation: boolean = false) {
@@ -51,21 +52,23 @@ export class PedidosListComponent implements OnInit {
         }
       },
       error: (erro) => {
-        Swal.fire({ icon: 'error', title: 'Erro ao buscar pedidos', text: erro.error || 'Erro desconhecido' });
+        console.error(erro);
+        Swal.fire({
+          icon: 'error',
+          title: 'Erro ao buscar pedidos',
+          text: erro.error?.message || erro.error || 'Ocorreu um erro inesperado.'
+        });
       }
     });
   }
 
   aplicarFiltros() {
-    // Lógica para decidir qual filtro aplicar
     if (this.filtroDataInicio && this.filtroDataFim) {
-      // Filtro por intervalo de datas
       this.pedidoService.findByDataPedidoBetween(this.filtroDataInicio, this.filtroDataFim).subscribe({
         next: (listaFiltrada) => { this.lista = listaFiltrada; },
         error: (erro) => { Swal.fire({ icon: 'error', title: 'Erro ao filtrar por data', text: erro.error || 'Erro desconhecido' }); }
       });
     } else if (this.filtroDataInicio) {
-      // Filtro por data única (início)
       this.pedidoService.findByDataPedido(this.filtroDataInicio).subscribe({
         next: (listaFiltrada) => { this.lista = listaFiltrada; },
         error: (erro) => { Swal.fire({ icon: 'error', title: 'Erro ao filtrar por data', text: erro.error || 'Erro desconhecido' }); }
@@ -75,14 +78,12 @@ export class PedidosListComponent implements OnInit {
         next: (listaFiltrada) => { this.lista = listaFiltrada; },
         error: (erro) => { Swal.fire({ icon: 'error', title: 'Erro ao filtrar por nome do cliente', text: erro.error || 'Erro desconhecido' }); }
       });
-
     }
     else {
-      this.findAll(); // Se nenhum filtro específico, busca todos
+      this.findAll();
     }
   }
 
-  // Limpa os filtros e busca todos
   limparFiltros() {
     this.filtroClienteNome = "";
     this.filtroDataInicio = "";
@@ -90,28 +91,23 @@ export class PedidosListComponent implements OnInit {
     this.findAll(true);
   }
 
-
-  // Abre modal para novo pedido
   new() {
     this.pedidoEdit = new Pedido();
     this.modalRef = this.modalService.open(this.modalPedidoForm, { modalClass: 'modal-xl' });
   }
 
-  // Abre modal para editar pedido
   edit(pedido: Pedido) {
     this.pedidoEdit = JSON.parse(JSON.stringify(pedido));
-    // Garante que o array de joias exista mesmo se vier nulo do backend na cópia
     if (!this.pedidoEdit.joias) {
       this.pedidoEdit.joias = [];
     }
     this.modalRef = this.modalService.open(this.modalPedidoForm, { modalClass: 'modal-xl' });
   }
 
-  // Deleta um pedido
   delete(pedido: Pedido) {
     Swal.fire({
       title: `Confirmar exclusão do Pedido #${pedido.id}?`,
-      text: `Cliente: ${pedido.cliente?.nome}`, // Mostra informação útil
+      text: `Cliente: ${pedido.cliente?.nome}`,
       icon: 'warning', showCancelButton: true, confirmButtonColor: '#d33',
       cancelButtonColor: '#3085d6', confirmButtonText: 'Sim, excluir!', cancelButtonText: 'Cancelar'
     }).then((result) => {
@@ -119,24 +115,32 @@ export class PedidosListComponent implements OnInit {
         this.pedidoService.delete(pedido.id).subscribe({
           next: (mensagem) => {
             Swal.fire('Excluído!', mensagem, 'success');
-            this.findAll(); // Recarrega a lista
+            this.findAll();
           },
           error: (erro) => {
-            Swal.fire({ icon: 'error', title: 'Erro ao excluir', text: erro.error || 'Erro desconhecido' });
+            console.error(erro);
+            Swal.fire({
+              icon: 'error',
+              title: 'Erro ao excluir pedido',
+              text: erro.error?.message || erro.error || 'Ocorreu um erro inesperado.'
+            });
           }
         });
       }
     });
   }
 
-  // Callback do formulário de pedido
   retornoForm(mensagem: string) {
-    Swal.fire({ icon: 'success', title: mensagem, showConfirmButton: false, timer: 1500 });
-    this.findAll(); // Recarrega a lista
-    this.modalRef.close(); // Fecha o modal
+    Swal.fire({
+      icon: 'success',
+      title: mensagem,
+      showConfirmButton: false,
+      timer: 1500
+    });
+    this.findAll();
+    this.modalRef.close();
   }
 
-  // --- Método para Modo Modal---
   selecionar(pedido: Pedido) {
     if (this.modoModal) {
       this.meuEvento.emit(pedido);

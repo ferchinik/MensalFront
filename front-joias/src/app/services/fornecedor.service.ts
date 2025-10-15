@@ -7,13 +7,11 @@ import { Fornecedor } from '../models/fornecedor';
   providedIn: 'root'
 })
 export class FornecedorService {
-
-  API = 'http://localhost:8080/api/fornecedores';
+  API = 'http://localhost:8081/api/fornecedores';
   http = inject(HttpClient);
 
   constructor() { }
 
-  // --- CRUD Básico ---
   findAll(): Observable<Fornecedor[]> {
     return this.http.get<Fornecedor[]>(`${this.API}/findAll`);
   }

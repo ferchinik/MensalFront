@@ -1,12 +1,30 @@
-import { ApplicationConfig, provideZoneChangeDetection, importProvidersFrom } from '@angular/core';
+import { ApplicationConfig, provideZoneChangeDetection, importProvidersFrom, APP_INITIALIZER } from '@angular/core';
 import { provideRouter } from '@angular/router';
-// Importe withInterceptors e o seu interceptor
-import { provideHttpClient, withFetch, withInterceptors } from '@angular/common/http';
 import { provideAnimations } from '@angular/platform-browser/animations';
 import { NgxEchartsModule } from 'ngx-echarts';
+import { KeycloakBearerInterceptor, KeycloakService } from 'keycloak-angular';
+import { HTTP_INTERCEPTORS, HttpClientModule } from '@angular/common/http';
 
 import { routes } from './app.routes';
-import { jwtInterceptor } from './interceptors/jwt.interceptor'; // Certifique-se que o caminho está correto
+
+function initializeKeycloak(keycloak: KeycloakService) {
+  return () =>
+    keycloak.init({
+      config: {
+        url: 'http://localhost:8080', // Aponta para a raiz do Keycloak
+        realm: 'joia-app',
+        clientId: 'joia-frontend'
+      },
+      initOptions: {
+        onLoad: 'login-required',
+        checkLoginIframe: false
+      },
+      // Habilita o interceptor para adicionar o token
+      enableBearerInterceptor: true,
+      // URLs que não devem ter o token adicionado
+      bearerExcludedUrls: ['/assets']
+    });
+}
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -14,12 +32,22 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideAnimations(),
     importProvidersFrom(NgxEchartsModule.forRoot({
-      echarts: () => import('echarts') // Importação dinâmica da biblioteca ECharts
+      echarts: () => import('echarts')
     })),
-    // Configurar o HttpClient para usar o interceptor JWT
-    provideHttpClient(
-      withFetch(), // Mantém a API Fetch se você a estiver usando para outras coisas
-      withInterceptors([jwtInterceptor]) // Registra o seu interceptor
-    )
+    // Configuração do HttpClient e Interceptor
+    importProvidersFrom(HttpClientModule),
+    KeycloakService,
+    {
+      provide: APP_INITIALIZER,
+      useFactory: initializeKeycloak,
+      multi: true,
+      deps: [KeycloakService]
+    },
+    // Registrar o interceptor do Keycloak
+    {
+      provide: HTTP_INTERCEPTORS,
+      useClass: KeycloakBearerInterceptor,
+      multi: true
+    }
   ]
 };
